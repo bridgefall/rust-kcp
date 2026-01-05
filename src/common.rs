@@ -242,6 +242,12 @@ pub struct KcpStats {
     pub rcv_wnd: u32,
     /// Congestion window size
     pub cwnd: u32,
+    /// Remote (peer) window size
+    pub rmt_wnd: u32,
+    /// Packets in send queue (not yet moved to send buffer)
+    pub snd_queue_size: u32,
+    /// Packets in receive queue (ready for app)
+    pub rcv_queue_size: u32,
     /// Packets in send buffer
     pub snd_buf_size: u32,
     /// Packets in receive buffer

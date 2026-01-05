@@ -558,7 +558,11 @@ impl KcpEngine {
 
         // Drain and create segments in batch
         for (sn, ts) in self.ack_list.drain(..) {
-            segments.push(KcpSegment::ack(self.conv, sn, ts));
+            let mut segment = KcpSegment::ack(self.conv, sn, ts);
+            // Always advertise the current receive window and UNA in ACKs.
+            segment.header.wnd = self.wnd_unused() as u16;
+            segment.header.una = self.rcv_nxt;
+            segments.push(segment);
         }
 
         // Send all segments in sequence
@@ -764,6 +768,9 @@ impl KcpEngine {
         self.stats.snd_wnd = self.wnd.snd;
         self.stats.rcv_wnd = self.wnd.rcv;
         self.stats.cwnd = self.wnd.cwnd;
+        self.stats.rmt_wnd = self.wnd.rmt;
+        self.stats.snd_queue_size = self.snd_queue.len() as u32;
+        self.stats.rcv_queue_size = self.rcv_queue.len() as u32;
         self.stats.snd_buf_size = self.snd_buf.len() as u32;
         self.stats.rcv_buf_size = self.rcv_buf.len() as u32;
     }
