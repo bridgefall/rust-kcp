@@ -557,11 +557,13 @@ impl KcpEngine {
         let mut segments = Vec::with_capacity(ack_count);
 
         // Drain and create segments in batch
+        let wnd = self.wnd_unused() as u16;
+        let una = self.rcv_nxt;
         for (sn, ts) in self.ack_list.drain(..) {
             let mut segment = KcpSegment::ack(self.conv, sn, ts);
             // Always advertise the current receive window and UNA in ACKs.
-            segment.header.wnd = self.wnd_unused() as u16;
-            segment.header.una = self.rcv_nxt;
+            segment.header.wnd = wnd;
+            segment.header.una = una;
             segments.push(segment);
         }
 
